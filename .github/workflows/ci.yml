@@ -134,3 +134,65 @@ jobs:
           fi
 
           echo "EGO validation passed"
+
+  shexli:
+    # Static analysis with the EGO reviewers' shexli linter, run against the
+    # BUILT zip so repo-only files (node_modules, .git, tests) don't produce
+    # false findings. The zip step mirrors the one in release.yml.
+    # The job fails only on error-severity findings; manual_review / warnings
+    # are reported but not blocking.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build distribution zip
+        run: |
+          # Same file set as release.yml. GNOME Shell 44+ compiles the schema
+          # on install, so gschemas.compiled is not shipped.
+          zip -r browser-switcher@totoshko88.github.io.shell-extension.zip \
+            extension.js \
+            browserManager.js \
+            indicator.js \
+            menuBuilder.js \
+            prefs.js \
+            metadata.json \
+            stylesheet.css \
+            schemas/org.gnome.shell.extensions.browser-switcher.gschema.xml
+
+      - name: Install shexli
+        run: |
+          python -m pip install -U pip
+          # shexli 0.2.1 declares tree-sitter>=0.25, but that version segfaults
+          # on multi-file runs (upstream native bug). Install shexli normally,
+          # then force tree-sitter(-javascript) < 0.25 with --no-deps so pip's
+          # resolver doesn't reject the known-good downgrade (ResolutionImpossible).
+          pip install shexli
+          pip install --no-deps --force-reinstall "tree-sitter<0.25" "tree-sitter-javascript<0.25"
+
+      - name: Run shexli on the packaged extension
+        run: |
+          ZIP="browser-switcher@totoshko88.github.io.shell-extension.zip"
+          # Shell 45+ packages must not ship a compiled schema (EGO-P-006).
+          if unzip -l "$ZIP" | grep -q "gschemas.compiled"; then
+            echo "ERROR: $ZIP ships schemas/gschemas.compiled"
+            exit 1
+          fi
+          echo "== shexli report =="
+          shexli "$ZIP" || true
+          # Fail only on error-severity findings. EGO-M-004 is excluded: shexli
+          # 0.2.1 (the latest) predates the newest GNOME release listed in
+          # metadata.json and flags it as a future version. The shell-version
+          # list is checked by hand against release.gnome.org instead.
+          ERRORS=$(shexli --format json "$ZIP" \
+            | python3 -c "import sys,json; print(sum(1 for f in json.load(sys.stdin)['findings'] if f['severity'] == 'error' and f['rule_id'] != 'EGO-M-004'))")
+          echo "shexli error-severity findings: $ERRORS"
+          if [ "$ERRORS" -gt 0 ]; then
+            echo "ERROR: shexli reported $ERRORS error-severity finding(s)"
+            exit 1
+          fi
+          echo "shexli OK (no error-severity findings)"
