@@ -8,10 +8,14 @@
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
     "lint:fix": "eslint --fix .",
+    "format": "prettier --write \"*.js\" \"tests/*.js\"",
+    "format:check": "prettier --check \"*.js\" \"tests/*.js\"",
     "test": "bash tests/run-tests.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.12.0",
-    "eslint": "^9.12.0"
+    "eslint": "^9.12.0",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.1"
   }
 }

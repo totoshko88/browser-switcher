@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ESLint flat config (ESLint 9+). Run with `npm run lint`.
 import js from '@eslint/js';
+import prettier from 'eslint-config-prettier';
 
 const gjsGlobals = {
     console: 'readonly',
@@ -45,4 +46,6 @@ export default [
             'max-len': ['warn', { code: 120, ignoreUrls: true, ignoreStrings: true, ignoreTemplateLiterals: true }],
         },
     },
+    // Must stay last: disables ESLint formatting rules that conflict with Prettier.
+    prettier,
 ];

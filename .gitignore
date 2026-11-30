@@ -2,6 +2,8 @@
 .*
 !.gitignore
 !.github
+!.prettierrc.json
+!.prettierignore
 
 # ZIP packages
 *.zip
