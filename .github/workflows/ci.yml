@@ -31,7 +31,7 @@ jobs:
       - name: Install GJS
         run: |
           sudo apt-get update
-          sudo apt-get install -y gjs libglib2.0-dev
+          sudo apt-get install -y gjs libglib2.0-dev desktop-file-utils
 
       # Runners have no registered web browsers; create stub launchers so
       # BrowserManager has something to detect and switch between.
@@ -44,7 +44,7 @@ jobs:
               'MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;' \
               > ~/.local/share/applications/stub-browser-$n.desktop
           done
-          update-desktop-database ~/.local/share/applications || true
+          update-desktop-database ~/.local/share/applications
 
       # Runs BrowserManager checks under gjs. The headless GNOME Shell smoke
       # test is skipped by the script when gnome-shell-test-tool is missing.
