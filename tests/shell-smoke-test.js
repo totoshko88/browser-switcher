@@ -5,7 +5,7 @@
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as Scripting from 'resource:///org/gnome/shell/ui/scripting.js';
-import { ExtensionState } from 'resource:///org/gnome/shell/misc/extensionUtils.js';
+import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
 
 const UUID = 'browser-switcher@totoshko88.github.io';
 const ROLE = 'browser-switcher-indicator';
@@ -13,8 +13,7 @@ const ROLE = 'browser-switcher-indicator';
 export const METRICS = {};
 
 function check(condition, message) {
-    if (!condition)
-        throw new Error(`FAIL: ${message}`);
+    if (!condition) throw new Error(`FAIL: ${message}`);
     print(`PASS: ${message}`);
 }
 
@@ -27,8 +26,10 @@ export async function run() {
 
     const extension = Main.extensionManager.lookup(UUID);
     check(extension, 'extension is installed');
-    check(extension.state === ExtensionState.ACTIVE,
-        `extension is active (state ${extension.state}${extension.error ? `, ${extension.error}` : ''})`);
+    check(
+        extension.state === ExtensionState.ACTIVE,
+        `extension is active (state ${extension.state}${extension.error ? `, ${extension.error}` : ''})`
+    );
 
     let indicator = Main.panel.statusArea[ROLE];
     check(indicator, 'indicator is in the panel');
@@ -41,7 +42,10 @@ export async function run() {
     check(checkedItems(indicator).length <= 1, 'at most one entry is checked');
 
     const names = items.map(i => i.label.text);
-    check(names.every((name, i) => i === 0 || names[i - 1].localeCompare(name) <= 0), 'entries are sorted by name');
+    check(
+        names.every((name, i) => i === 0 || names[i - 1].localeCompare(name) <= 0),
+        'entries are sorted by name'
+    );
 
     const unchecked = items.find(i => i.reactive && i._ornament !== PopupMenu.Ornament.CHECK);
     if (unchecked) {
@@ -50,7 +54,10 @@ export async function run() {
         // Let the mimeapps.list monitor and its debounce run
         await Scripting.sleep(1000);
         const checked = checkedItems(indicator);
-        check(checked.length === 1 && checked[0].label.text === target, `switching to ${target} moves the checkmark`);
+        check(
+            checked.length === 1 && checked[0].label.text === target,
+            `switching to ${target} moves the checkmark`
+        );
         check(indicator.menu._getMenuItems()[0] === items[0], 'menu is not rebuilt by a switch');
     }
     indicator.menu.close();

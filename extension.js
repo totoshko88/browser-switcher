@@ -2,11 +2,11 @@
 // Gnome Browser Switcher Extension Entry Point
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import { BrowserManager } from './browserManager.js';
-import { BrowserIndicator } from './indicator.js';
-import { MenuBuilder } from './menuBuilder.js';
+import {BrowserManager} from './browserManager.js';
+import {BrowserIndicator} from './indicator.js';
+import {MenuBuilder} from './menuBuilder.js';
 
 export default class BrowserSwitcherExtension extends Extension {
     enable() {

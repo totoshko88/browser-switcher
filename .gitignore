@@ -2,6 +2,8 @@
 .*
 !.gitignore
 !.github
+!.prettierrc.json
+!.prettierignore
 
 # ZIP packages
 *.zip
@@ -24,3 +26,7 @@ node_modules/
 dist/
 build/
 schemas/gschemas.compiled
+
+# Python bytecode
+__pycache__/
+*.pyc
