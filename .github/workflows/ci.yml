@@ -33,6 +33,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gjs libglib2.0-dev
 
+      # Runners have no registered web browsers; create stub launchers so
+      # BrowserManager has something to detect and switch between.
+      - name: Register stub browsers
+        run: |
+          mkdir -p ~/.local/share/applications
+          for n in one two; do
+            printf '%s\n' '[Desktop Entry]' 'Type=Application' "Name=Stub Browser $n" 'Exec=/bin/true %u' \
+              'Categories=Network;WebBrowser;' \
+              'MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;' \
+              > ~/.local/share/applications/stub-browser-$n.desktop
+          done
+          update-desktop-database ~/.local/share/applications || true
+
       # Runs BrowserManager checks under gjs. The headless GNOME Shell smoke
       # test is skipped by the script when gnome-shell-test-tool is missing.
       - name: Run tests
