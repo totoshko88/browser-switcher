@@ -1,0 +1,17 @@
+{
+  "name": "browser-switcher",
+  "version": "1.2.7",
+  "description": "GNOME Shell extension: switch the default web browser from the top bar",
+  "type": "module",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "lint": "eslint --max-warnings=0 .",
+    "lint:fix": "eslint --fix .",
+    "test": "bash tests/run-tests.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.12.0",
+    "eslint": "^9.12.0"
+  }
+}

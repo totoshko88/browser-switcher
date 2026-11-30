@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// ESLint flat config (ESLint 9+). No plugins needed: run with `npx eslint@10 .`
+// ESLint flat config (ESLint 9+). Run with `npm run lint`.
+import js from '@eslint/js';
 
 const gjsGlobals = {
     console: 'readonly',
@@ -14,6 +15,10 @@ const gjsGlobals = {
 };
 
 export default [
+    {
+        ignores: ['node_modules/**', 'dist/**', 'build/**', '**/*.zip'],
+    },
+    js.configs.recommended,
     {
         files: ['**/*.js'],
         languageOptions: {
