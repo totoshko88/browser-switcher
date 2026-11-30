@@ -26,3 +26,7 @@ node_modules/
 dist/
 build/
 schemas/gschemas.compiled
+
+# Python bytecode
+__pycache__/
+*.pyc
