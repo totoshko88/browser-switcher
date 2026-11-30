@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run ESLint
+        run: npm run lint
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install GJS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gjs libglib2.0-dev desktop-file-utils
+
+      # Runners have no registered web browsers; create stub launchers so
+      # BrowserManager has something to detect and switch between.
+      - name: Register stub browsers
+        run: |
+          mkdir -p ~/.local/share/applications
+          for n in one two; do
+            printf '%s\n' '[Desktop Entry]' 'Type=Application' "Name=Stub Browser $n" 'Exec=/bin/true %u' \
+              'Categories=Network;WebBrowser;' \
+              'MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;' \
+              > ~/.local/share/applications/stub-browser-$n.desktop
+          done
+          update-desktop-database ~/.local/share/applications
+
+      # Runs BrowserManager checks under gjs. The headless GNOME Shell smoke
+      # test is skipped by the script when gnome-shell-test-tool is missing.
+      - name: Run tests
+        run: bash tests/run-tests.sh
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install glib tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libglib2.0-bin
+
+      - name: Validate extension structure
+        run: |
+          for file in extension.js indicator.js menuBuilder.js browserManager.js prefs.js metadata.json stylesheet.css; do
+            if [ ! -f "$file" ]; then
+              echo "Missing required file: $file"
+              exit 1
+            fi
+          done
+          echo "All required files present"
+
+      - name: Validate metadata.json
+        run: |
+          python3 - <<'PY'
+          import json, re
+          meta = json.load(open('metadata.json'))
+          assert 'version' not in meta, 'version is managed by extensions.gnome.org'
+          assert re.fullmatch(r'(?!^[. ]+$)[a-zA-Z0-9 .]{1,16}', meta['version-name']), 'invalid version-name'
+          print('metadata.json OK:', meta['version-name'], meta['shell-version'])
+          PY
+
+      - name: Validate GSettings schema
+        run: glib-compile-schemas --strict --dry-run schemas/
+
+  validate-ego:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check for forbidden patterns
+        run: |
+          # Synchronous spawn is forbidden in GNOME Shell extensions.
+          if grep -n "spawn_command_line_sync" extension.js indicator.js menuBuilder.js browserManager.js prefs.js; then
+            echo "ERROR: Found spawn_command_line_sync (use async instead)"
+            exit 1
+          fi
+
+          # GTK/Adw/Gdk must not be imported into the shell process.
+          if grep -nE "from 'gi://(Gtk|Gdk|Adw)'" extension.js indicator.js menuBuilder.js browserManager.js; then
+            echo "ERROR: GTK/Adw imports not allowed in shell-process code"
+            exit 1
+          fi
+
+          # prefs.js runs in the GTK process and must not import Shell UI modules.
+          # The ExtensionPreferences base class (resource:///org/gnome/Shell/Extensions/...)
+          # is the sanctioned import and stays allowed.
+          if grep -E "resource:///org/gnome/shell/ui|gi://(St|Clutter|Meta|Shell)'" prefs.js; then
+            echo "ERROR: Shell UI resource import not allowed in prefs code"
+            exit 1
+          fi
+
+          # Synchronous file IO is flagged in shell-process code (EGO-X-004).
+          if grep -nE "\.load_contents\(|file_get_contents\(" extension.js indicator.js menuBuilder.js browserManager.js; then
+            echo "ERROR: synchronous file IO in shell code (use load_contents_async)"
+            exit 1
+          fi
+
+          echo "EGO validation passed"
