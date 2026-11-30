@@ -7,6 +7,19 @@ on:
     branches: [main]
 
 jobs:
+  release-tooling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Unit-test release script
+        run: python3 -m unittest discover -s tests/release -v
+
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -22,6 +35,9 @@ jobs:
 
       - name: Run ESLint
         run: npm run lint
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
 
   test:
     runs-on: ubuntu-latest

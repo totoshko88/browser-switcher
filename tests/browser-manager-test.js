@@ -7,15 +7,14 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import System from 'system';
 
-import { BrowserManager } from '../browserManager.js';
+import {BrowserManager} from '../browserManager.js';
 
 const WEB_TYPES = ['x-scheme-handler/http', 'x-scheme-handler/https', 'text/html', 'application/xhtml+xml'];
 
 let failures = 0;
 function check(condition, message) {
     print(`${condition ? 'PASS' : 'FAIL'}: ${message}`);
-    if (!condition)
-        failures++;
+    if (!condition) failures++;
 }
 
 if (!GLib.getenv('XDG_CONFIG_HOME')?.startsWith(GLib.get_tmp_dir())) {
@@ -43,11 +42,12 @@ if (systemDefault) {
 }
 
 for (const browser of manager.browsers) {
-    if (browser.id === manager.defaultBrowserId)
-        continue;
+    if (browser.id === manager.defaultBrowserId) continue;
     const categories = browser.appInfo.get_categories();
-    check(!categories || categories.split(';').includes('WebBrowser'),
-        `${browser.id} is a web browser (Categories=${categories})`);
+    check(
+        !categories || categories.split(';').includes('WebBrowser'),
+        `${browser.id} is a web browser (Categories=${categories})`
+    );
 }
 
 check(manager.setDefaultBrowser('no-such-browser.desktop') === false, 'unknown browser is rejected');
@@ -61,8 +61,7 @@ if (target) {
 
     const supported = target.appInfo.get_supported_types();
     for (const type of WEB_TYPES) {
-        if (type !== 'x-scheme-handler/http' && !supported.includes(type))
-            continue;
+        if (type !== 'x-scheme-handler/http' && !supported.includes(type)) continue;
         const handler = Gio.AppInfo.get_default_for_type(type, false);
         check(handler?.get_id() === target.id, `${type} handled by ${target.id}`);
     }
@@ -72,7 +71,10 @@ if (target) {
     check(manager.defaultBrowserId === target.id, 'default survives a refresh');
     check(defaultChangedCount === 0, 'refresh without changes emits nothing');
     if (systemDefault && !systemDefault.should_show())
-        check(!manager.browsers.some(b => b.id === systemDefault.get_id()), 'previous hidden default dropped from the list');
+        check(
+            !manager.browsers.some(b => b.id === systemDefault.get_id()),
+            'previous hidden default dropped from the list'
+        );
 } else {
     print('SKIP: only one browser installed, switching not tested');
 }

@@ -14,9 +14,12 @@ export class MenuBuilder {
         this._items = new Map();
 
         this._browserManager.connectObject(
-            'browsers-changed', () => this._rebuild(),
-            'default-changed', () => this._updateOrnaments(),
-            this);
+            'browsers-changed',
+            () => this._rebuild(),
+            'default-changed',
+            () => this._updateOrnaments(),
+            this
+        );
 
         this._rebuild();
     }
@@ -29,8 +32,7 @@ export class MenuBuilder {
     }
 
     _clearItems() {
-        for (const item of this._items.values())
-            item.disconnectObject(this);
+        for (const item of this._items.values()) item.disconnectObject(this);
         this._items.clear();
     }
 
@@ -40,10 +42,12 @@ export class MenuBuilder {
 
         const browsers = this._browserManager.browsers;
         if (browsers.length === 0) {
-            this._menu.addMenuItem(new PopupMenu.PopupMenuItem('No browsers found', {
-                reactive: false,
-                can_focus: false,
-            }));
+            this._menu.addMenuItem(
+                new PopupMenu.PopupMenuItem('No browsers found', {
+                    reactive: false,
+                    can_focus: false
+                })
+            );
             return;
         }
 
