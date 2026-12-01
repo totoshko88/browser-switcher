@@ -35,6 +35,14 @@ inserted above it. `release.yml` extracts the notes with an `awk` range from `##
 next `## [` heading, which matches the heading the script writes. HTML comments and bare
 headings do not count as content.
 
+## Historical tags
+
+Two early tags use a short form: `v1.0` is release 1.0.0 and `v1.1` is release 1.1.0. They are
+published GitHub releases with attached archives, so they are kept as they are. All later tags
+follow `vX.Y.Z`. There is no `v1.2.6` tag: its changes shipped in 1.2.7 (see CHANGELOG.md).
+Do not add `v1.0.0` or `v1.1.0` alias tags, because `release.yml` runs on every `v*` tag and
+would create duplicate releases.
+
 ## Tests
 
 `python3 -m unittest discover -s tests/release` (also run in CI).

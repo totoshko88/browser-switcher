@@ -150,7 +150,7 @@ Includes the unreleased 1.2.6 changes.
   - Cleaner section organization
   - Removed redundant information
 
-## [1.1.0] - 2024-11-22
+## [1.1.0] - 2025-11-21
 
 ### Fixed
 - Replaced synchronous `GLib.spawn_command_line_sync()` with asynchronous `Gio.Subprocess` implementation
@@ -168,7 +168,7 @@ Includes the unreleased 1.2.6 changes.
 - `setDefaultBrowser()` now uses async subprocess with `wait_check_async()`
 - Parse errors for non-browser .desktop files are now silent
 
-## [1.0.0] - 2024-11-21
+## [1.0.0] - 2025-11-12
 
 ### Added
 - Initial release
